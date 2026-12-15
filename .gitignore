@@ -1,0 +1,11 @@
+built/
+node_modules/
+pxt_modules/
+.pxt/
+_site/
+*.hex
+.DS_Store
+# secretos: nunca al repositorio
+*.secret
+secretos.*
+.env

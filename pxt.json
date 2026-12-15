@@ -1,0 +1,22 @@
+{
+    "name": "control-remoto",
+    "version": "0.1.0",
+    "description": "Joystick analógico tipo PS2 como control remoto por radio para micro:bit V2, con bloques para manejar el Cutebot Pro",
+    "license": "MIT",
+    "dependencies": {
+        "core": "*",
+        "radio": "*"
+    },
+    "files": [
+        "README.md",
+        "main.ts"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "public": true,
+    "supportedTargets": [
+        "microbit"
+    ],
+    "preferredEditor": "blocksprj"
+}
