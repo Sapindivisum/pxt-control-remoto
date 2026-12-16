@@ -21,6 +21,7 @@ En MakeCode: **Extensiones** → pegar `https://github.com/Sapindivisum/pxt-cont
 **Palanca** (en la micro:bit del control)
 - `palanca [adelante / al costado]` — número de -100 a 100. Suelta da 0
 - `palanca apunta hacia [adelante / atrás / izquierda / derecha / al centro]`
+- `joystick conectado` — falso si el joystick no tiene corriente o está desenchufado (en ese caso la palanca vale 0)
 - `palanca apretada`
 - `al apretar la palanca`
 - en "más": `invertir eje [adelante / al costado]` — si el joystick quedó montado al revés
@@ -57,6 +58,7 @@ al recibir apretar la palanca:
 ## A tener en cuenta
 
 - **Al encender el control, no tocar la palanca:** en ese momento mide dónde queda su centro.
+- **La placa de expansión tiene que tener corriente propia** (micro-USB o jack): en muchas, las filas V no reciben nada de la micro:bit, y el joystick queda sin corriente aunque la micro:bit ande. Sin corriente, la palanca vale 0 y `joystick conectado` da falso.
 - **El mismo grupo de radio** en las dos micro:bit, y distinto del de otros proyectos que estén encendidos cerca.
 - La extensión usa el bloque de radio "al recibir búfer". No usar ese bloque en el mismo proyecto; los de número, cadena y valor se pueden usar sin problema.
 - Solo micro:bit V2.

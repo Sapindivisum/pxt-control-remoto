@@ -53,6 +53,9 @@ namespace controlRemoto {
 
     // ---------------- Palanca local (micro:bit del control) ----------------
     let joystickListo = false
+    let centroValido = false
+    const CENTRO_MIN = 200              // con la palanca suelta el centro real anda por 450-570
+    const CENTRO_MAX = 820
     let centroX = 512
     let centroY = 512
     let invertirAdelante = false
@@ -60,10 +63,14 @@ namespace controlRemoto {
     let vigilandoBoton = false
 
     function iniciarJoystick(): void {
-        if (joystickListo) return
-        joystickListo = true
-        pins.setPull(PIN_BOTON, PinPullMode.PullUp)
-        // el centro se mide al empezar: la palanca tiene que estar suelta
+        if (!joystickListo) {
+            joystickListo = true
+            pins.setPull(PIN_BOTON, PinPullMode.PullUp)
+        }
+        if (centroValido) return
+        // el centro se mide con la palanca suelta. Si da fuera de lo razonable
+        // (joystick sin corriente o desenchufado) no se acepta: la palanca vale 0
+        // y se vuelve a medir en la próxima lectura, hasta que el joystick ande.
         let sx = 0
         let sy = 0
         for (let i = 0; i < 8; i++) {
@@ -73,6 +80,7 @@ namespace controlRemoto {
         }
         centroX = Math.round(sx / 8)
         centroY = Math.round(sy / 8)
+        centroValido = centroX >= CENTRO_MIN && centroX <= CENTRO_MAX && centroY >= CENTRO_MIN && centroY <= CENTRO_MAX
     }
 
     /** Convierte la lectura (0-1023) en -100..100 respecto del centro, con zona muerta. */
@@ -107,6 +115,7 @@ namespace controlRemoto {
     //% group="Palanca" weight=100
     export function palanca(eje: EjePalanca): number {
         iniciarJoystick()
+        if (!centroValido) return 0     // sin joystick, el auto no se mueve
         if (eje == EjePalanca.Adelante) {
             const v = -_escalar(pins.analogReadPin(PIN_Y), centroY)
             return invertirAdelante ? -v : v
@@ -120,6 +129,17 @@ namespace controlRemoto {
     //% group="Palanca" weight=95
     export function palancaHacia(dir: DireccionPalanca): boolean {
         return _direccion(palanca(EjePalanca.Adelante), palanca(EjePalanca.Costado)) == dir
+    }
+
+    /**
+     * Verdadero si el joystick está conectado y con corriente.
+     * Si da falso, revisar los cables de 5V (a 3V) y GND, y que la placa de expansión tenga corriente.
+     */
+    //% blockId=cr_conectado block="joystick conectado"
+    //% group="Palanca" weight=92
+    export function joystickConectado(): boolean {
+        iniciarJoystick()
+        return centroValido
     }
 
     /** Verdadero mientras la palanca está apretada hacia abajo. */
